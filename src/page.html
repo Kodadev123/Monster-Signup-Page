@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in to the studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* PRODUCT   the sign-in for a music house studio, guarded by a fluffy 3D monster who carries the button
+   CHARACTER soft, shy, a little nosy
+   WORLD     a dim recording room after hours: slat walls, warm lamps, desk lights out of focus
+   MOMENT    the monster peeking at your password, walking the button over, then clapping as the lights come up
+   LAYOUT    one 100vh screen: small glass card, the monster beside it and taller than it, sharing one floor
+   SOURCE    src/main.js and src/page.html, built with src/build.sh */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;background:#1a1216}
+
+/* ---------- the room ---------- */
+.room,.lit-room{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.room{background:
+  radial-gradient(55% 45% at 72% 28%,rgba(255,146,78,.2),transparent 70%),
+  radial-gradient(40% 40% at 18% 22%,rgba(160,120,255,.12),transparent 70%),
+  linear-gradient(180deg,#17101a 0%,#22161d 48%,#2f201f 66%,#24191a 100%)}
+.slats{position:absolute;left:-2%;right:-2%;top:0;height:66%;filter:blur(2.5px);
+  background:repeating-linear-gradient(90deg,rgba(255,236,220,.045) 0 26px,rgba(0,0,0,.16) 26px 34px);
+  -webkit-mask:linear-gradient(180deg,#000 30%,transparent);mask:linear-gradient(180deg,#000 30%,transparent)}
+.floor{position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 30%),
+  repeating-linear-gradient(90deg,rgba(255,220,190,.03) 0 90px,rgba(0,0,0,.05) 90px 92px)}
+.bk{position:absolute;border-radius:50%;filter:blur(var(--b,24px));opacity:var(--o,.6);background:radial-gradient(circle,var(--c) 0,transparent 70%)}
+.leds{position:absolute;left:8%;right:8%;top:61%;height:10px;filter:blur(2.5px);opacity:.55;
+  background:radial-gradient(circle,#ff9d4d 0 2px,transparent 3px) 0 0/28px 10px repeat-x,radial-gradient(circle,#7fe0b0 0 2px,transparent 3px) 14px 0/56px 10px repeat-x}
+.lit-room{opacity:0;transition:opacity 2.2s ease;background:
+  radial-gradient(55% 45% at 72% 26%,rgba(255,214,150,.55),transparent 70%),
+  radial-gradient(40% 40% at 20% 20%,rgba(255,236,210,.6),transparent 70%),
+  linear-gradient(180deg,#f3e2cf 0%,#ead1b8 56%,#d8b899 66%,#cfae8f 100%)}
+.lit-room .slats{background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 26px,rgba(150,110,80,.12) 26px 34px)}
+.lit-room .floor{background:linear-gradient(180deg,rgba(120,80,50,.18),rgba(120,80,50,0) 30%)}
+.lit .lit-room{opacity:1}
+
+/* ---------- glass card ---------- */
+.card{position:fixed;z-index:1;left:0;top:0;width:min(300px,calc(100vw - 32px));padding:22px 20px 44px;border-radius:34px;
+  background:linear-gradient(180deg,rgba(74,56,62,.5),rgba(26,18,22,.68));
+  -webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 40px 80px -40px rgba(0,0,0,.6);
+  opacity:0;transition:opacity .5s}
+.ready .card{opacity:1}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.82)}
+.brand svg{width:18px;height:18px}
+.card h1{font-size:19px;font-weight:500;margin:18px 0 4px;letter-spacing:0}
+.sub{margin:0;font-size:13px;color:rgba(255,255,255,.68)}
+.sub button{font:inherit;color:#fff;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rule{height:1px;background:rgba(255,255,255,.2);margin:16px 0}
+.f{display:block}
+.f+.f{margin-top:4px}
+.lab{display:block;font-size:12.5px;color:rgba(255,255,255,.72);margin:0 0 7px 2px}
+.pill{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 15px;border-radius:22px;background:rgba(12,8,10,.42);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .2s,background-color .2s}
+.pill>svg{width:16px;height:16px;flex:none;opacity:.75}
+.pill:focus-within{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.pill.bad{box-shadow:inset 0 0 0 1.5px #ff9f8c}
+.pill input{flex:1;height:100%;border:0;outline:0;background:transparent;color:#fff;font:400 15px inherit;font-family:inherit;padding:0;caret-color:#fff}
+.pill input::placeholder{color:rgba(255,255,255,.45)}
+.eye{width:32px;height:32px;flex:none;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.78);display:grid;place-items:center;cursor:pointer}
+.eye:hover{background:rgba(255,255,255,.1)}.eye:focus-visible{outline:1.5px solid #fff}
+.eye svg{width:17px;height:17px}.eye .h{display:none}.eye[aria-pressed=true] .s{display:none}.eye[aria-pressed=true] .h{display:block}
+.err{display:block;min-height:18px;margin:6px 0 4px 15px;font-size:12px;color:rgba(255,255,255,.5);transition:color .2s}
+.err.on{color:#ffc3b4}
+
+/* ---------- slot and the real button ---------- */
+.slot,.cta{position:fixed;z-index:2;left:0;top:0;width:150px;height:46px;border-radius:23px;transform:translate(-50%,-50%)}
+.slot{border:1.5px dashed rgba(255,255,255,.34);opacity:0;transition:opacity .4s}
+.ready .slot{opacity:1}.placed .slot{opacity:0}
+.cta{border:0;background:#fff;color:#1d1718;font:500 15px inherit;font-family:inherit;cursor:pointer;opacity:0;pointer-events:none;box-shadow:0 12px 26px -12px rgba(0,0,0,.6)}
+.placed .cta{opacity:1;pointer-events:auto}
+.cta:hover{background:#f3eee8}.cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cta:disabled{cursor:default}
+
+@media (max-width:759px){.card{padding-top:84px}}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true">
+  <div class="slats"></div><div class="floor"></div><div class="leds"></div>
+  <span class="bk" style="--c:#ffb35c;--b:30px;--o:.55;left:68%;top:8%;width:180px;height:180px"></span>
+  <span class="bk" style="--c:#ff6b5e;--b:26px;--o:.4;left:84%;top:30%;width:110px;height:110px"></span>
+  <span class="bk" style="--c:#9b86ff;--b:34px;--o:.35;left:10%;top:12%;width:160px;height:160px"></span>
+  <span class="bk" style="--c:#ffcf8a;--b:22px;--o:.5;left:28%;top:36%;width:70px;height:70px"></span>
+  <span class="bk" style="--c:#ff9a6a;--b:20px;--o:.45;left:52%;top:18%;width:60px;height:60px"></span>
+</div>
+<div class="lit-room" aria-hidden="true">
+  <div class="slats"></div><div class="floor"></div>
+  <span class="bk" style="--c:#fff3d6;--b:30px;--o:.9;left:66%;top:6%;width:220px;height:220px"></span>
+  <span class="bk" style="--c:#ffe1b0;--b:30px;--o:.7;left:12%;top:10%;width:200px;height:200px"></span>
+</div>
+
+<form class="card" id="card" novalidate autocomplete="off">
+  <div class="brand"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7.3"/><circle cx="9" cy="9" r="2.2"/><path d="M9 3.6a5.4 5.4 0 0 1 5.4 5.4" stroke-linecap="round" opacity=".6"/></svg>House Studio</div>
+  <h1 id="title">Sign in to the studio</h1>
+  <p class="sub" id="sub">Your sessions and stems are waiting.</p>
+  <div class="rule"></div>
+  <label class="f">
+    <span class="lab">Email</span>
+    <span class="pill" id="emPill">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.3" width="12.4" height="9.4" rx="2"/><path d="m2.4 4.4 5.6 4.3 5.6-4.3"/></svg>
+      <input id="em" type="email" inputmode="email" placeholder="you@example.com" spellcheck="false" aria-describedby="emErr">
+    </span>
+    <span class="err" id="emErr" aria-live="polite"></span>
+  </label>
+  <label class="f">
+    <span class="lab">Password</span>
+    <span class="pill" id="pwPill">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="7" width="10.8" height="7" rx="2"/><path d="M5 7V5.2a3 3 0 0 1 6 0V7"/></svg>
+      <input id="pw" type="password" placeholder="Your password" spellcheck="false" aria-describedby="pwErr">
+      <button type="button" class="eye" id="eye" aria-pressed="false" aria-label="Show password">
+        <svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A9.7 9.7 0 0 1 12 4c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>
+      </button>
+    </span>
+    <span class="err" id="pwErr" aria-live="polite"></span>
+  </label>
+</form>
+<div class="slot" id="slot" aria-hidden="true"></div>
+<button class="cta" id="cta" type="button">Create account</button>
+<canvas id="gl" aria-hidden="true"></canvas>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

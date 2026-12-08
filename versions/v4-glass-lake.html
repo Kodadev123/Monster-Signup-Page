@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House Studio · Sign in</title>
+<!--
+  DAY 03 · THE PASSWORD BOUNCER
+
+  PRODUCT    House Studio sign-in: the door to a producer's sessions and bookings.
+  CHARACTER  Calm, warm, a little nosy.
+  WORLD      A lakeside recording retreat at dusk: soft-focus water, mist and dry
+             grass outside; a wood-slat booth seen through the card's window.
+  MOMENT     A fluffy guard peeks over the bottom edge of the card's window and
+             hums, notes drifting up out of the card. It covers both eyes while
+             you type the password, frowns and shakes its head at a bad email or
+             password. The Sign in pill is chained shut until both fields are
+             right; then the padlock pops and the chains drop. Enter: it opens its
+             mouth, claps, the booth goes On air and the dusk warms up.
+  LAYOUT     100vh. Full-bleed soft-focus scene, one frosted glass card centred,
+             rounded window at its top holding the monster, pill fields, the
+             chained button centred inside the card.
+  SOUND      Synthesised with WebAudio (hum, clinks, unlock, claps, groove).
+-->
+<style>
+:root{--t1:#fff;--t2:rgba(255,255,255,.78);--t3:rgba(255,255,255,.5);--err:#ffc4b8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t1);background:#a88a84;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+.bg{position:fixed;inset:0;width:100%;height:100%;transition:filter 1.6s ease}
+body.live .bg{filter:brightness(1.1) saturate(1.22)}
+.sun{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(60% 45% at 50% 30%,rgba(255,214,170,.42),transparent 75%)}
+body.live .sun{opacity:1}
+
+.stage{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
+.card{position:relative;width:min(340px,100%);border-radius:44px;padding:22px 16px 22px;
+  background:linear-gradient(180deg,rgba(120,92,90,.42) 0%,rgba(78,60,58,.55) 45%,rgba(52,40,38,.66) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -30px rgba(50,25,25,.55)}
+.card::before{content:"";position:absolute;left:50%;top:10px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.32)}
+
+.hero{position:relative;height:200px}
+.win{position:absolute;inset:0;border-radius:30px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.booth{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.4s ease}
+body.live .booth{filter:brightness(1.35) saturate(1.1)}
+.win::after{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 18px 30px -18px rgba(255,220,200,.35)}
+.mon{position:absolute;left:50%;width:260px;height:200px;margin-left:-130px;pointer-events:none}
+.mon.back{bottom:-26px;overflow:visible}
+.mon.front{top:26px;overflow:visible;z-index:3}
+.notes{position:absolute;left:50%;top:72px;width:0;height:0;z-index:2;pointer-events:none}
+.note{position:absolute;left:-10px;top:-24px;width:20px;height:26px;filter:drop-shadow(0 2px 3px rgba(40,20,20,.35))}
+.note.w{width:26px;left:-13px}
+.note svg{width:100%;height:100%;overflow:visible;fill:currentColor;stroke:currentColor}
+.chip{position:absolute;top:12px;z-index:1;height:28px;padding:0 11px 0 9px;border-radius:14px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#fff;
+  background:rgba(48,34,32,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.chip.l{left:12px}.chip.r{right:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .4s,box-shadow .4s}
+body.live .dot{background:#ff5a48;box-shadow:0 0 0 3px rgba(255,90,72,.25)}
+
+.body{padding:40px 8px 0}
+h1{font-size:17px;line-height:1.3;font-weight:400}
+.rule{height:1px;background:rgba(255,255,255,.28);margin:14px 0 14px}
+.sub{font-size:13px;color:var(--t2)}
+.f{margin-top:14px}
+label{display:block;font-size:13px;color:var(--t2);margin:0 0 6px 4px}
+.in{position:relative}
+input{width:100%;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.1);background:rgba(34,24,23,.36);padding:0 18px;font:inherit;color:#fff;outline:none;transition:border-color .15s,background .15s}
+input::placeholder{color:var(--t3)}
+input:focus{border-color:rgba(255,255,255,.5);background:rgba(34,24,23,.48)}
+#pw{padding-right:48px}
+.bad input{border-color:rgba(255,160,140,.85)}
+.err{font-size:12.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--err);min-height:18px;margin:4px 0 0 4px;opacity:0;transform:translateY(-2px);transition:opacity .2s,transform .2s}
+.bad .err{opacity:1;transform:none}
+.eye{position:absolute;right:8px;top:6px;width:32px;height:32px;border:0;border-radius:16px;background:transparent;color:var(--t2);display:grid;place-items:center;cursor:pointer;transition:color .15s,background .15s}
+.eye:hover{color:#fff;background:rgba(255,255,255,.08)}
+.eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eye .off{display:none}.eye.on .off{display:block}.eye.on .onI{display:none}
+
+.gate{position:relative;height:92px;margin-top:4px;display:grid;place-items:center}
+#go{position:relative;z-index:1;width:200px;max-width:80%;height:46px;border-radius:23px;border:0;background:#fff;color:#1f1817;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background .3s,color .3s,transform .1s;box-shadow:0 10px 24px -12px rgba(30,15,15,.6)}
+#go[aria-disabled=true]{background:rgba(255,255,255,.5);color:rgba(31,24,23,.6);cursor:not-allowed}
+#go:active{transform:scale(.98)}
+#go:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
+.chains{position:absolute;left:50%;top:-2px;width:290px;max-width:100%;height:96px;transform:translateX(-50%);z-index:2;pointer-events:none;overflow:visible}
+#chainA,#chainB,#lockIn{transform-box:fill-box;transform-origin:50% 50%}
+#shackle{transform-box:fill-box;transform-origin:100% 100%}
+.links{display:flex;justify-content:space-between;margin-top:2px;padding:0 4px;font-size:13px}
+.links a{color:var(--t2);text-decoration:none;transition:color .15s}
+.links a:hover{color:#fff}
+.card.done .f{opacity:.6;transition:opacity .4s}
+
+@media (max-height:760px){.card{transform:scale(.9)}}
+@media (max-height:660px){.card{transform:scale(.8)}}
+</style>
+</head>
+<body>
+
+<svg class="bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c69381"/><stop offset=".34" stop-color="#bf8c8a"/><stop offset=".52" stop-color="#a893a6"/><stop offset=".62" stop-color="#b3a2a2"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b19c98"/><stop offset=".45" stop-color="#9a7e74"/><stop offset="1" stop-color="#6b4c3c"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a6b4c"/><stop offset=".5" stop-color="#5b4835"/><stop offset="1" stop-color="#4a3d30"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe3dc" stop-opacity="0"/><stop offset=".5" stop-color="#efe3dc" stop-opacity=".5"/><stop offset="1" stop-color="#efe3dc" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="b12" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="b6" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b2"><feGaussianBlur stdDeviation="1.5"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g filter="url(#b12)">
+    <path d="M0 585C140 560 300 548 430 566C540 582 640 612 760 650H0Z" fill="#7a7766"/>
+    <path d="M760 652C880 590 980 500 1100 452C1180 420 1250 396 1320 372C1410 344 1500 360 1600 338V660Z" fill="url(#ridge)"/>
+    <path d="M1150 500C1220 450 1300 430 1370 440C1430 450 1480 480 1520 520L1400 560Z" fill="#9a7650" opacity=".45"/>
+    <rect y="645" width="1600" height="355" fill="url(#lake)"/>
+  </g>
+  <g filter="url(#b12)" opacity=".38" transform="matrix(1 0 0 -1 0 1300)">
+    <path d="M760 652C880 590 980 500 1100 452C1180 420 1250 396 1320 372C1410 344 1500 360 1600 338V660Z" fill="#4a3a2c"/>
+    <path d="M0 585C140 560 300 548 430 566C540 582 640 612 760 650H0Z" fill="#6b6a5a"/>
+  </g>
+  <rect y="540" width="1600" height="190" fill="url(#mist)" filter="url(#b12)"/>
+  <path d="M0 860C300 830 520 900 820 880S1300 840 1600 870V1000H0Z" fill="#5a3c2c" opacity=".55" filter="url(#b6)"/>
+  <g id="grass" filter="url(#b2)" fill="none" stroke-linecap="round"></g>
+</svg>
+<div class="sun"></div>
+
+<main class="stage">
+  <form class="card" id="card" novalidate>
+    <div class="hero">
+      <div class="win">
+        <svg class="booth" viewBox="0 0 308 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="bwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3630"/><stop offset="1" stop-color="#231815"/></linearGradient>
+            <linearGradient id="bwood" x1="0" x2="1"><stop offset="0" stop-color="#9a6a45"/><stop offset="1" stop-color="#6a4530"/></linearGradient>
+            <pattern id="bslat" width="13" height="200" patternUnits="userSpaceOnUse"><rect width="13" height="200" fill="#1c1210"/><rect x="1.5" width="9.5" height="200" fill="url(#bwood)"/></pattern>
+            <pattern id="bfoam" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2c2526"/><path d="M0 0H14L7 7Z" fill="#3d3537"/><path d="M0 14H14L7 7Z" fill="#1f1a1b"/></pattern>
+            <radialGradient id="blamp"><stop offset="0" stop-color="#ffd7a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffd7a8" stop-opacity="0"/></radialGradient>
+            <radialGradient id="bcone" cx=".42" cy=".38"><stop offset="0" stop-color="#5a5250"/><stop offset="1" stop-color="#0e0b0a"/></radialGradient>
+            <linearGradient id="bhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9c4" stop-opacity=".22"/><stop offset=".6" stop-color="#ffd9c4" stop-opacity="0"/></linearGradient>
+            <filter id="bdof"><feGaussianBlur stdDeviation="1.4"/></filter>
+          </defs>
+          <g filter="url(#bdof)">
+            <rect width="308" height="200" fill="url(#bwall)"/>
+            <rect x="74" width="160" height="200" fill="url(#bslat)"/>
+            <rect x="74" width="160" height="200" fill="#000" opacity=".22"/>
+            <rect x="0" y="22" width="66" height="150" fill="url(#bfoam)"/>
+            <rect x="242" y="22" width="66" height="150" fill="url(#bfoam)"/>
+            <circle cx="154" cy="10" r="120" fill="url(#blamp)"/>
+            <g transform="translate(36 132)"><rect x="-22" y="-34" width="44" height="68" rx="5" fill="#1b1615" stroke="#3a3230"/><circle cy="-18" r="7" fill="#0d0b0a"/><circle class="woof" data-r="13" cy="10" r="13" fill="url(#bcone)"/></g>
+            <g transform="translate(272 132)"><rect x="-22" y="-34" width="44" height="68" rx="5" fill="#1b1615" stroke="#3a3230"/><circle cy="-18" r="7" fill="#0d0b0a"/><circle class="woof" data-r="13" cy="10" r="13" fill="url(#bcone)"/></g>
+          </g>
+          <rect width="308" height="200" fill="url(#bhaze)"/>
+        </svg>
+    <svg class="mon back" id="monBack" viewBox="0 0 260 200" aria-hidden="true">
+      <defs>
+        <filter id="fur" x="-25%" y="-25%" width="150%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency=".55 .05" numOctaves="2" seed="3" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+          <feTurbulence type="turbulence" baseFrequency=".09" numOctaves="2" seed="8" result="n2"/>
+          <feDisplacementMap in="d1" in2="n2" scale="6" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="5" result="s"/>
+          <feDiffuseLighting in="s" surfaceScale="2" lighting-color="#fff" result="light"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting>
+          <feComposite in="d2" in2="light" operator="arithmetic" k1=".32" k2=".76" k3="0" k4="0" result="lit"/>
+          <feComposite in="lit" in2="d2" operator="in"/>
+        </filter>
+        <filter id="furS" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".5 .06" numOctaves="2" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <radialGradient id="furG" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#f9a678"/><stop offset="1" stop-color="#dd6f42"/></radialGradient>
+        <linearGradient id="hornG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9d2ad"/><stop offset="1" stop-color="#fff4df"/></linearGradient>
+      </defs>
+      <g id="head">
+        <path d="M96 64C88 42 74 28 60 24C70 38 74 54 78 70Z" fill="url(#hornG)" stroke="#c9ab80" stroke-width="1.2"/>
+        <path d="M164 64C172 42 186 28 200 24C190 38 186 54 182 70Z" fill="url(#hornG)" stroke="#c9ab80" stroke-width="1.2"/>
+        <g filter="url(#fur)">
+          <ellipse cx="42" cy="98" rx="22" ry="13" transform="rotate(-28 42 98)" fill="#e47a4c"/>
+          <ellipse cx="218" cy="98" rx="22" ry="13" transform="rotate(28 218 98)" fill="#e47a4c"/>
+          <path d="M130 44C190 44 226 84 226 138V250H34V138C34 84 70 44 130 44Z" fill="url(#furG)"/>
+        </g>
+        <ellipse cx="130" cy="130" rx="66" ry="52" fill="#ffd6b8" filter="url(#furS)"/>
+        <path id="brL" d="M88 86Q102 79 116 83" fill="none" stroke="#b5532d" stroke-width="5" stroke-linecap="round"/>
+        <path id="brR" d="M144 83Q158 79 172 86" fill="none" stroke="#b5532d" stroke-width="5" stroke-linecap="round"/>
+        <g id="eL" transform="translate(104 110)">
+          <clipPath id="cL"><ellipse rx="17" ry="19"/></clipPath>
+          <g class="eyeOpen">
+            <ellipse rx="17" ry="19" fill="#fff" stroke="#e0b89b" stroke-width="1"/>
+            <g id="pL"><circle r="8" fill="#241a1c"/><circle cx="2.6" cy="-3" r="2.4" fill="#fff"/></g>
+            <g clip-path="url(#cL)"><rect id="lidL" x="-20" y="-43" width="40" height="24" fill="#f4b28c"/></g>
+          </g>
+          <path id="hL" d="M-12 4Q0 -10 12 4" fill="none" stroke="#241a1c" stroke-width="4.5" stroke-linecap="round" opacity="0"/>
+        </g>
+        <g id="eR" transform="translate(156 110)">
+          <clipPath id="cR"><ellipse rx="17" ry="19"/></clipPath>
+          <g class="eyeOpen">
+            <ellipse rx="17" ry="19" fill="#fff" stroke="#e0b89b" stroke-width="1"/>
+            <g id="pR"><circle r="8" fill="#241a1c"/><circle cx="2.6" cy="-3" r="2.4" fill="#fff"/></g>
+            <g clip-path="url(#cR)"><rect id="lidR" x="-20" y="-43" width="40" height="24" fill="#f4b28c"/></g>
+          </g>
+          <path id="hR" d="M-12 4Q0 -10 12 4" fill="none" stroke="#241a1c" stroke-width="4.5" stroke-linecap="round" opacity="0"/>
+        </g>
+        <ellipse cx="88" cy="142" rx="10" ry="6" fill="#ff8f7d" opacity=".5"/>
+        <ellipse cx="172" cy="142" rx="10" ry="6" fill="#ff8f7d" opacity=".5"/>
+        <ellipse cx="130" cy="137" rx="6.5" ry="4.5" fill="#5a2a2a"/>
+        <path id="mouth" d="M116 150Q130 160 144 150" fill="none" stroke="#4a1f22" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse id="hum" cx="130" cy="154" rx="5" ry="6.5" fill="#4a1f22" opacity="0"/>
+        <g id="open" opacity="0">
+          <path d="M110 147Q130 150 150 147Q148 170 130 171Q112 170 110 147Z" fill="#4a1a20"/>
+          <ellipse cx="130" cy="166" rx="10" ry="4.5" fill="#ff7f8a"/>
+          <path d="M116 148.5l4.5 7 4.5-7.3ZM135 148.2l4.5 7.3 4.5-7Z" fill="#fff"/>
+        </g>
+      </g>
+      <path id="armL" fill="none" stroke="#e47a4c" stroke-width="30" stroke-linecap="round" filter="url(#fur)"/>
+      <path id="armR" fill="none" stroke="#e47a4c" stroke-width="30" stroke-linecap="round" filter="url(#fur)"/>
+    </svg>
+
+        <span class="chip l"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Booth 2</span>
+        <span class="chip r" id="air"><span class="dot"></span>Off air</span>
+      </div>
+    <svg class="mon front" id="monFront" viewBox="0 0 260 200" aria-hidden="true">
+      <g id="pawL">
+        <g filter="url(#fur)"><ellipse rx="25" ry="21" fill="#ea8153"/></g>
+        <g fill="#f6e6c8" stroke="#c9ab80" stroke-width=".8"><ellipse cx="-11" cy="13" rx="3.6" ry="5"/><ellipse cx="0" cy="15.5" rx="3.6" ry="5"/><ellipse cx="11" cy="13" rx="3.6" ry="5"/></g>
+      </g>
+      <g id="pawR">
+        <g filter="url(#fur)"><ellipse rx="25" ry="21" fill="#ea8153"/></g>
+        <g fill="#f6e6c8" stroke="#c9ab80" stroke-width=".8"><ellipse cx="-11" cy="13" rx="3.6" ry="5"/><ellipse cx="0" cy="15.5" rx="3.6" ry="5"/><ellipse cx="11" cy="13" rx="3.6" ry="5"/></g>
+      </g>
+    </svg>
+
+      <div class="notes" id="notes" aria-hidden="true"></div>
+    </div>
+    <div class="body">
+      <h1 id="ttl">Sign in to House Studio</h1>
+      <div class="rule"></div>
+      <p class="sub" id="sub">Your sessions are waiting in the booth</p>
+
+      <div class="f" id="fEm">
+        <label for="em">Email</label>
+        <div class="in"><input id="em" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></div>
+        <p class="err" id="emErr" aria-live="polite"></p>
+      </div>
+
+      <div class="f" id="fPw">
+        <label for="pw">Password</label>
+        <div class="in">
+          <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Your password">
+          <button type="button" class="eye" id="eye" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><g class="onI"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></g><g class="off"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></g></svg>
+          </button>
+        </div>
+        <p class="err" id="pwErr" aria-live="polite"></p>
+      </div>
+
+      <div class="gate">
+        <button id="go" type="submit" aria-disabled="true">Sign in</button>
+        <svg class="chains" id="chains" viewBox="0 0 300 96" aria-hidden="true">
+          <defs>
+            <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset=".5" stop-color="#a3aab4"/><stop offset="1" stop-color="#5d646e"/></linearGradient>
+            <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27c"/><stop offset=".55" stop-color="#d4a443"/><stop offset="1" stop-color="#a27526"/></linearGradient>
+          </defs>
+          <g id="chainA"></g>
+          <g id="chainB"></g>
+          <g id="lock" transform="translate(150 48)"><g id="lockIn">
+            <path id="shackle" d="M-9 -4V-13a9 9 0 0 1 18 0V-4" fill="none" stroke="url(#steel)" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="-15" y="-5" width="30" height="25" rx="5" fill="url(#brass)" stroke="#8a6420" stroke-width="1"/>
+            <circle cy="5" r="3" fill="#3a2a0e"/><rect x="-1.2" y="6" width="2.4" height="6.5" rx="1" fill="#3a2a0e"/>
+          </g></g>
+        </svg>
+      </div>
+
+      <div class="links"><a href="#" onclick="return false">Forgot password?</a><a href="#" onclick="return false">Create an account</a></div>
+    </div>
+  </form>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const em=$('#em'),pw=$('#pw'),go=$('#go'),card=$('#card'),fEm=$('#fEm'),fPw=$('#fPw'),emErr=$('#emErr'),pwErr=$('#pwErr'),eye=$('#eye');
+const head=$('#head'),pawL=$('#pawL'),pawR=$('#pawR'),armL=$('#armL'),armR=$('#armR'),pL=$('#pL'),pR=$('#pR'),lidL=$('#lidL'),lidR=$('#lidR'),brL=$('#brL'),brR=$('#brR'),mouth=$('#mouth'),humEl=$('#hum'),openEl=$('#open');
+const eyesOpen=[...document.querySelectorAll('.eyeOpen')],arcs=[$('#hL'),$('#hR')];
+const notesEl=$('#notes'),ttl=$('#ttl'),sub=$('#sub');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- backdrop grass ---------- */
+const GC=['#7a4d2e','#9c6a42','#b9875a','#d0a073','#5f3b22'];
+let gs='';
+[[170,880,420,210,260],[30,930,240,170,140],[560,960,260,90,110],[1020,900,300,130,170],[1380,890,420,200,260],[1560,940,200,150,120]].forEach(([cx,cy,w,h,n])=>{
+  for(let i=0;i<n;i++){const x=cx+rnd(-w/2,w/2),f=1-Math.abs(x-cx)/(w/2)*.55,ht=h*rnd(.35,1)*f,l=rnd(-.4,.4),y=cy+rnd(-8,14);
+    gs+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(x+l*ht*.35).toFixed(1)} ${(y-ht*.6).toFixed(1)} ${(x+l*ht).toFixed(1)} ${(y-ht).toFixed(1)}" stroke="${GC[Math.floor(Math.random()*GC.length)]}" stroke-width="${rnd(1,2.4).toFixed(1)}"/>`;}
+});
+$('#grass').innerHTML=gs;
+const woofs=[...document.querySelectorAll('.woof')];
+const airChip=$('#air');
+
+/* ---------- chains ---------- */
+function buildChain(g,x1,y1,x2,y2){
+  const len=Math.hypot(x2-x1,y2-y1),ang=(Math.atan2(y2-y1,x2-x1)*180/Math.PI).toFixed(2),n=Math.round(len/11);let s='';
+  for(let i=0;i<=n;i++){
+    const x=(x1+(x2-x1)*i/n).toFixed(1),y=(y1+(y2-y1)*i/n).toFixed(1);
+    if(i%2===0)s+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" transform="rotate(${ang} ${x} ${y})" fill="none" stroke="#3a3f47" stroke-width="4.4"/><ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" transform="rotate(${ang} ${x} ${y})" fill="none" stroke="url(#steel)" stroke-width="2.6"/>`;
+    else s+=`<rect x="${x-7.5}" y="${y-1.9}" width="15" height="3.8" rx="1.9" transform="rotate(${ang} ${x} ${y})" fill="url(#steel)" stroke="#3a3f47" stroke-width=".9"/>`;
+  }
+  g.innerHTML=s;
+}
+const chainA=$('#chainA'),chainB=$('#chainB'),lockIn=$('#lockIn'),shackle=$('#shackle');
+buildChain(chainA,8,10,292,86);buildChain(chainB,8,86,292,10);
+
+/* ---------- audio ---------- */
+let A=null,master=null,noiseBuf=null;
+function wake(){
+  if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.gain.value=.9;master.connect(A.destination);
+    noiseBuf=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  if(A.state==='suspended')A.resume();
+}
+addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+const ac=()=>A&&A.state==='running'?A:null;
+function tone(type,f,t,dur,g0,o={}){const a=A,osc=a.createOscillator(),g=a.createGain();osc.type=type;osc.frequency.setValueAtTime(f,t);if(o.f1)osc.frequency.exponentialRampToValueAtTime(o.f1,t+dur*.8);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(g0,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(g);g.connect(o.dest||master);osc.start(t);osc.stop(t+dur+.05);}
+function noise(t,dur,g0,type,f,q,dest){const a=A,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;
+  g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dest||master);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}
+function sHum(f){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),lp=a.createBiquadFilter(),g=a.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f*.94,t);o.frequency.linearRampToValueAtTime(f,t+.14);v.frequency.value=5.4;vg.gain.value=f*.014;v.connect(vg);vg.connect(o.frequency);
+  lp.type='lowpass';lp.frequency.value=f*3.2;lp.Q.value=2;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.055,t+.12);g.gain.setValueAtTime(.055,t+.42);g.gain.exponentialRampToValueAtTime(.0001,t+1);
+  o.connect(lp);lp.connect(g);g.connect(master);o.start(t);v.start(t);o.stop(t+1.05);v.stop(t+1.05);}
+function sClink(d=0,p=1){const a=ac();if(!a)return;const t=a.currentTime+d;[2600,3900,5300].forEach((f,i)=>tone('sine',f*p*rnd(1,1.04),t,.1+.05*(2-i),.03/(i+1)));}
+function sRattle(){for(let i=0;i<6;i++)sClink(i*.045+rnd(0,.02),rnd(.8,1.2));}
+function sSad(){const a=ac();if(!a)return;const t=a.currentTime;tone('triangle',330,t,.22,.05,{att:.02});tone('triangle',262,t+.18,.38,.05,{f1:236,att:.02});}
+function sUnlock(){const a=ac();if(!a)return;const t=a.currentTime;noise(t,.04,.25,'bandpass',3000,3);sClink(.03,1.25);tone('sine',880,t+.1,.3,.04);tone('sine',1320,t+.17,.4,.035);}
+function sDrop(){const a=ac();if(!a)return;const t=a.currentTime;for(let i=0;i<9;i++)sClink(.08+i*.05+rnd(0,.03),rnd(.7,1.2));tone('sine',110,t+.55,.25,.16,{f1:50});}
+function sClap(d){const a=ac();if(!a)return;const t=a.currentTime+d;noise(t,.08,.5,'bandpass',1300,.9);noise(t+.012,.06,.35,'bandpass',1800,.9);noise(t,.18,.08,'bandpass',1100,.6);}
+let grooveT0=-1e9;const SPB=60/122;
+function sGroove(){const a=ac();if(!a)return;const bus=a.createGain(),lp=a.createBiquadFilter(),t0=a.currentTime+.05;lp.type='lowpass';lp.frequency.value=1500;lp.connect(bus);bus.connect(master);
+  grooveT0=performance.now()+50;bus.gain.setValueAtTime(.9,t0+12*SPB);bus.gain.linearRampToValueAtTime(.0001,t0+16*SPB);
+  const ch=[[220,261.63,329.63,392],[174.61,220,261.63,329.63]];
+  for(let b=0;b<16;b++){const t=t0+b*SPB,c=ch[Math.floor(b/4)%2];
+    tone('sine',150,t,.32,.55,{f1:45,dest:bus});noise(t+SPB/2,.05,.12,'highpass',7500,.7,bus);if(b%2)noise(t,.12,.25,'bandpass',1500,.8,bus);
+    c.forEach(f=>tone('sawtooth',f,t+SPB*.5,.22,.022,{dest:lp}));tone('triangle',c[0]/4,t+SPB*.5,.2,.14,{dest:bus});}
+}
+
+/* ---------- notes from the head ---------- */
+const NOTE=[
+ '<svg viewBox="0 0 20 26"><ellipse cx="6.5" cy="20.5" rx="6" ry="4.4" transform="rotate(-22 6.5 20.5)" stroke="none"/><path d="M11.8 19V2" stroke-width="2" fill="none"/><path d="M11.8 2c2.4 3.4 7.6 4.4 6.6 10.6" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 26 26"><ellipse cx="5.6" cy="21" rx="5.4" ry="4" transform="rotate(-22 5.6 21)" stroke="none"/><ellipse cx="20" cy="18" rx="5.4" ry="4" transform="rotate(-22 20 18)" stroke="none"/><path d="M10.4 19.6V4.6M24.8 16.6V1.6" fill="none" stroke-width="2"/><path d="M10.4 4.2L24.8 1.2V5L10.4 8Z" stroke="none"/></svg>',
+ '<svg viewBox="0 0 20 26"><ellipse cx="6.5" cy="20.5" rx="6" ry="4.4" transform="rotate(-22 6.5 20.5)" stroke="none"/><path d="M11.8 19V2.5" stroke-width="2" fill="none"/></svg>'];
+const NCOL=['#f6d98b','#ffb38a','#cdbdff','#fff6e8'];
+let headX=0;
+function note(){
+  const k=Math.floor(Math.random()*3),el=document.createElement('div');el.className='note'+(k===1?' w':'');el.innerHTML=NOTE[k];el.style.color=NCOL[Math.floor(Math.random()*NCOL.length)];notesEl.appendChild(el);
+  const x0=rnd(-34,34)+headX,dx=rnd(-70,70),rise=rnd(90,150),r=rnd(-30,30);
+  el.animate([{transform:`translate(${x0}px,14px) scale(.4)`,opacity:0},{offset:.18,opacity:1,transform:`translate(${x0+dx*.2}px,${-rise*.2}px) scale(1) rotate(${r*.3}deg)`},{transform:`translate(${x0+dx}px,${-rise}px) scale(.9) rotate(${r}deg)`,opacity:0}],
+    {duration:rnd(2600,3500),easing:'cubic-bezier(.2,.6,.3,1)'}).onfinish=()=>el.remove();
+}
+function burst(n){for(let i=0;i<n;i++)setTimeout(note,i*90);}
+
+/* ---------- state ---------- */
+let focus=null,pwShown=false,sadUntil=0,shakeAt=0,humUntil=0,done=false,successAt=0,locked=true,anims=[];
+const look={x:0,y:.5},lookS={x:0,y:.5};
+const PENTA=[196,220,246.94,293.66,329.63,392];
+
+function humLoop(){
+  setTimeout(()=>{const n=performance.now();
+    if(!document.hidden&&n>sadUntil){note();if(!done){humUntil=n+700;sHum(PENTA[Math.floor(Math.random()*PENTA.length)]);}}
+    humLoop();},done?rnd(500,900):rnd(1300,2000));
+}
+function sad(){const n=performance.now();sadUntil=n+1700;shakeAt=n;sSad();}
+
+/* ---------- validation ---------- */
+function emailProblem(v){
+  v=v.trim();
+  if(!v)return 'Enter your email';
+  if(!v.includes('@'))return 'Add an @, like you@example.com';
+  if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)||/\.\./.test(v)||/@\.|\.@|^\./.test(v))return 'Use a full email, like you@example.com';
+  return '';
+}
+function pwProblem(v){
+  if(!v)return 'Enter your password';
+  const miss=[];
+  if(v.length<8)miss.push(`${8-v.length} more character${8-v.length>1?'s':''}`);
+  if(!/[A-Z]/.test(v))miss.push('an uppercase letter');
+  if(!/[a-z]/.test(v))miss.push('a lowercase letter');
+  if(!/\d/.test(v))miss.push('a number');
+  if(!/[^A-Za-z0-9]/.test(v))miss.push('a symbol');
+  if(!miss.length)return '';
+  return 'Add '+(miss.length===1?miss[0]:miss[0]+' and '+miss[1]);
+}
+const shown={em:null,pw:null};
+function judge(w,react,force){
+  const inp=w==='em'?em:pw,f=w==='em'?fEm:fPw,e=w==='em'?emErr:pwErr,p=w==='em'?emailProblem(inp.value):pwProblem(inp.value);
+  if(!p){f.classList.remove('bad');e.textContent='';shown[w]=null;return true;}
+  if(!inp.value&&!force)return false;
+  if(react||f.classList.contains('bad')){
+    e.textContent=p;
+    if(react&&!f.classList.contains('bad')){f.classList.add('bad');sad();}
+    else if(react&&shown[w]!==p&&!force)sad();
+    shown[w]=p;
+  }
+  return false;
+}
+const allOk=()=>!emailProblem(em.value)&&!pwProblem(pw.value);
+function updateLock(){const ok=allOk();if(ok&&locked)unlockChains();else if(!ok&&!locked)relockChains();}
+
+function clearAnims(){anims.forEach(a=>a.cancel());anims=[];}
+function unlockChains(){
+  locked=false;go.setAttribute('aria-disabled','false');clearAnims();sUnlock();
+  anims.push(shackle.animate([{transform:'none'},{transform:'translateY(-7px)'}],{duration:180,fill:'forwards',easing:'ease-out'}));
+  setTimeout(()=>{if(locked)return;sDrop();
+    const o={duration:720,fill:'forwards',easing:'cubic-bezier(.5,0,.8,.4)'};
+    anims.push(chainA.animate([{transform:'none',opacity:1},{offset:.6,opacity:.8},{transform:'translate(-26px,60px) rotate(-16deg)',opacity:0}],o));
+    anims.push(chainB.animate([{transform:'none',opacity:1},{offset:.6,opacity:.8},{transform:'translate(26px,60px) rotate(16deg)',opacity:0}],o));
+    anims.push(lockIn.animate([{transform:'none',opacity:1},{offset:.6,opacity:.9},{transform:'translate(0,70px) rotate(28deg)',opacity:0}],{duration:640,fill:'forwards',easing:'cubic-bezier(.5,0,.9,.5)'}));
+    go.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420,delay:420,easing:'ease-out'});
+    burst(5);
+  },220);
+}
+function relockChains(){
+  locked=true;go.setAttribute('aria-disabled','true');clearAnims();
+  [chainA,chainB,lockIn].forEach(el=>el.animate([{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}));
+  sClink(0,.9);sClink(.08,1.1);
+}
+function rattle(){
+  if(!locked)return;sRattle();
+  const k=[{transform:'none'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-2px)'},{transform:'translateX(2px)'},{transform:'none'}];
+  chainA.animate(k,{duration:320});chainB.animate(k,{duration:320,delay:30});
+  lockIn.animate([{transform:'none'},{transform:'rotate(-12deg)'},{transform:'rotate(10deg)'},{transform:'rotate(-6deg)'},{transform:'none'}],{duration:380});
+}
+
+/* ---------- input wiring ---------- */
+const timers={};
+function onType(w){
+  const inp=w==='em'?em:pw;
+  judge(w,false);updateLock();caret(inp);
+  clearTimeout(timers[w]);timers[w]=setTimeout(()=>{if(inp.value)judge(w,true);},1100);
+}
+em.addEventListener('input',()=>onType('em'));
+pw.addEventListener('input',()=>onType('pw'));
+[em,pw].forEach(inp=>{
+  const w=inp===em?'em':'pw';
+  inp.addEventListener('focus',()=>{focus=w;caret(inp);});
+  inp.addEventListener('blur',()=>{setTimeout(()=>{if(document.activeElement!==em&&document.activeElement!==pw&&document.activeElement!==eye)focus=null;else if(document.activeElement===em)focus='em';},0);
+    clearTimeout(timers[w]);if(inp.value&&!done)judge(w,true);});
+  ['keyup','click','select'].forEach(ev=>inp.addEventListener(ev,()=>caret(inp)));
+});
+eye.addEventListener('mousedown',e=>e.preventDefault());
+eye.addEventListener('click',()=>{pwShown=!pwShown;pw.type=pwShown?'text':'password';eye.classList.toggle('on',pwShown);eye.setAttribute('aria-label',pwShown?'Hide password':'Show password');pw.focus();focus='pw';});
+const mctx=document.createElement('canvas').getContext('2d');
+function caret(inp){
+  const cs=getComputedStyle(inp);mctx.font=`${cs.fontSize} ${cs.fontFamily}`;
+  let txt=inp.value.slice(0,inp.selectionStart??inp.value.length);if(inp.type==='password')txt='•'.repeat(txt.length);
+  const r=Math.min(1,(14+mctx.measureText(txt).width)/inp.clientWidth);look.x=r*2-1;look.y=1;
+}
+addEventListener('pointermove',e=>{if(focus)return;const r=card.getBoundingClientRect();
+  look.x=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth/2)));look.y=Math.max(-1,Math.min(1,(e.clientY-(r.top-60))/(innerHeight/2)));});
+
+card.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(done){reset();return;}
+  if(!allOk()){
+    const a=judge('em',true,true),b=judge('pw',true,true);
+    rattle();if(!a||!b){sad();}
+    (!a?em:pw).focus();
+    return;
+  }
+  success();
+});
+go.addEventListener('click',e=>{if(go.getAttribute('aria-disabled')==='true'&&!done){e.preventDefault();card.requestSubmit?card.requestSubmit():card.dispatchEvent(new Event('submit',{cancelable:true}));}});
+
+function success(){
+  done=true;successAt=performance.now();document.activeElement&&document.activeElement.blur();focus=null;
+  card.classList.add('done');em.readOnly=pw.readOnly=true;document.body.classList.add('live');
+  ttl.textContent='Welcome to the studio';sub.textContent='Your sessions are loaded in the booth';go.textContent='Start over';airChip.lastChild.textContent='On air';
+  for(let k=0;k<4;k++){sClap(.275+k*.55);}
+  burst(8);setTimeout(sGroove,300);
+}
+function reset(){
+  done=false;card.classList.remove('done');em.readOnly=pw.readOnly=false;document.body.classList.remove('live');
+  ttl.textContent='Sign in to House Studio';sub.textContent='Your sessions are waiting in the booth';go.textContent='Sign in';airChip.lastChild.textContent='Off air';
+  em.value='';pw.value='';fEm.classList.remove('bad');fPw.classList.remove('bad');shown.em=shown.pw=null;
+  if(pwShown)eye.click();
+  relockChains();em.focus();
+}
+
+/* ---------- animation loop ---------- */
+const EL={x:104,y:110},ER={x:156,y:110};
+const P={L:{x:80,y:184,r:0},R:{x:180,y:184,r:0}};
+let lid=0,sadS=0,mood=1,nextBlink=performance.now()+4000,blinkAt=-1e9,lastMeter=0;
+function frame(now){
+  let sx=0;if(shakeAt){const d=now-shakeAt;if(d<760)sx=Math.sin(d/760*Math.PI*5)*10*(1-d/760);else shakeAt=0;}
+  const bob=reduce?0:Math.sin(now/650)*1.6;headX=sx;
+  head.setAttribute('transform',`translate(${sx.toFixed(2)} ${bob.toFixed(2)}) rotate(${(sx*.5).toFixed(2)} 130 160)`);
+
+  const since=now-successAt,clapping=done&&since<2300;let tl,tr,k=.2;
+  if(clapping){const g=11*(1+Math.cos(since/550*2*Math.PI));tl={x:104-g,y:172,r:-10};tr={x:156+g,y:172,r:10};k=.5;}
+  else if(focus==='pw'&&!done){const drop=pwShown?20:0;tl={x:EL.x+sx,y:EL.y+2+drop+bob,r:172};tr={x:ER.x+sx,y:ER.y+2+drop+bob,r:188};}
+  else{tl={x:80+sx*.4,y:184,r:0};tr={x:180+sx*.4,y:184,r:0};}
+  for(const [p,t] of [[P.L,tl],[P.R,tr]]){p.x+=(t.x-p.x)*k;p.y+=(t.y-p.y)*k;p.r+=(t.r-p.r)*k;}
+  pawL.setAttribute('transform',`translate(${P.L.x.toFixed(1)} ${P.L.y.toFixed(1)}) rotate(${P.L.r.toFixed(1)})`);
+  pawR.setAttribute('transform',`translate(${P.R.x.toFixed(1)} ${P.R.y.toFixed(1)}) rotate(${P.R.r.toFixed(1)})`);
+  armL.setAttribute('d',`M70 300C70 250 ${(P.L.x-6).toFixed(1)} ${(P.L.y+50).toFixed(1)} ${P.L.x.toFixed(1)} ${P.L.y.toFixed(1)}`);
+  armR.setAttribute('d',`M190 300C190 250 ${(P.R.x+6).toFixed(1)} ${(P.R.y+50).toFixed(1)} ${P.R.x.toFixed(1)} ${P.R.y.toFixed(1)}`);
+
+  lookS.x+=(look.x-lookS.x)*.15;lookS.y+=(look.y-lookS.y)*.15;
+  const pt=`translate(${(lookS.x*6).toFixed(2)} ${(lookS.y*5).toFixed(2)})`;pL.setAttribute('transform',pt);pR.setAttribute('transform',pt);
+
+  if(now>nextBlink){blinkAt=now;nextBlink=now+rnd(2600,5200);}
+  const bd=now-blinkAt,blink=bd<170?Math.sin(bd/170*Math.PI):0,isSad=now<sadUntil&&!done;
+  sadS+=((isSad?1:0)-sadS)*.15;lid=Math.max(blink,sadS*.36);
+  lidL.setAttribute('transform',`translate(0 ${(lid*38).toFixed(1)})`);lidR.setAttribute('transform',`translate(0 ${(lid*38).toFixed(1)})`);
+  brL.setAttribute('transform',`translate(0 ${(-3*sadS).toFixed(2)}) rotate(${(-16*sadS).toFixed(2)} 102 83)`);
+  brR.setAttribute('transform',`translate(0 ${(-3*sadS).toFixed(2)}) rotate(${(16*sadS).toFixed(2)} 158 83)`);
+
+  const happy=done;eyesOpen.forEach(e=>e.setAttribute('opacity',happy?0:1));arcs.forEach(a=>a.setAttribute('opacity',happy?1:0));
+  mood+=((isSad?-1:1)-mood)*.15;
+  const humming=now<humUntil&&!isSad&&!done;
+  mouth.setAttribute('d',`M116 ${(152-3*mood).toFixed(2)}Q130 ${(152+9*mood).toFixed(2)} 144 ${(152-3*mood).toFixed(2)}`);
+  mouth.setAttribute('opacity',done||humming?0:1);humEl.setAttribute('opacity',humming?1:0);openEl.setAttribute('opacity',done?1:0);
+
+  const grooving=now-grooveT0<16*SPB*1000&&now>grooveT0,ph=grooving?((now-grooveT0)/1000%SPB)/SPB:0,pulse=grooving?Math.exp(-ph*6):0;
+  woofs.forEach(w=>w.setAttribute('r',(+w.dataset.r+pulse*1.6).toFixed(2)));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+humLoop();
+})();
+</script>
+</body>
+</html>
