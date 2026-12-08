@@ -5,22 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>House Studio · Sign up</title>
 <!--
-  DAY 03 · THE PASSWORD BOUNCER
-
-  PRODUCT    House Studio sign-in: the door to a producer's sessions and bookings.
-  CHARACTER  Calm, warm, a little nosy.
-  WORLD      A producer's desk at night: a soft-focus DAW arrangement on the
-             monitor behind, a wood-slat booth seen through the card's window.
-  MOMENT     A fluffy guard peeks over the bottom edge of the card's window and
-             hums, notes drifting up out of the card. It covers both eyes while
-             you type the password, frowns and shakes its head at a bad email or
-             password. The Sign in pill is chained shut until both fields are
-             right; then the padlock pops and the chains drop. Enter: it opens its
-             mouth, claps, the booth goes On air and the dusk warms up.
-  LAYOUT     100vh. Full-bleed soft-focus DAW photo, one small frosted glass card centred,
-             rounded window at its top holding the monster, pill fields, the
-             chained button centred inside the card.
-  SOUND      Synthesised with WebAudio (hum, chain sway on hover, clinks, unlock, claps, groove).
+  MONSTER SIGNUP PAGE, by Kodadev123
+  A sign-up page with a bouncer. A fluffy monster peeks over the window at the top
+  of the card, hums, and follows your cursor with its eyes. It covers its eyes
+  while you type a password. The Sign up button is chained shut until the email
+  and password are both valid; then the padlock pops and the chains drop.
+  Wrong tries make it angrier (gnashing, red room, different music), on the 4th it
+  catches fire, and on the 7th it burns the form down and locks you out for 10s.
+  On success it claps and the form fades away.
+  Hooks for your own site: see README (window.MonsterSignup.onSignup, the
+  'monster-signup:success' event, and a postMessage to the parent page when embedded).
 -->
 <style>
 :root{--t1:#fff;--t2:rgba(255,255,255,.78);--t3:rgba(255,255,255,.5);--err:#ffc4b8}
@@ -104,7 +98,8 @@ input:focus{border-color:rgba(255,255,255,.5);background:rgba(34,24,23,.48)}
 .lk-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:18px;overflow:hidden}
 .lk-bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:left;transition:transform 1s linear}
 
-@media (max-height:640px){.card{transform:scale(.88)}}
+/* fields use 16px on touch screens so iPhones don't zoom in when you tap them */
+@media (pointer:coarse){input{font-size:16px}}
 </style>
 </head>
 <body>
@@ -523,7 +518,7 @@ function unlockChains(){
   locked=false;go.setAttribute('aria-disabled','false');clearAnims();sUnlock();
   anims.push(shackle.animate([{transform:'none'},{transform:'translateY(-7px)'}],{duration:180,fill:'forwards',easing:'ease-out'}));
   setTimeout(()=>{if(locked)return;
-    const r=$('#chains').getBoundingClientRect(),sc=r.width/300,dist=(innerHeight-r.top+40)/sc,dur=Math.max(650,Math.sqrt((innerHeight-r.top)/2400)*1000*1.25);
+    const r=$('#chains').getBoundingClientRect(),sc=r.width/300,dist=Math.max(60,innerHeight-r.top+40)/sc,dur=Math.max(650,Math.sqrt(Math.max(0,innerHeight-r.top)/2400)*1000*1.25);
     const fall=(dx,rot,d0)=>({duration:dur,delay:d0,fill:'forwards',easing:'cubic-bezier(.55,0,1,.45)'});
     anims.push(chainA.animate([{transform:'none'},{offset:.12,transform:'translate(0,5px) rotate(-2deg)'},{transform:`translate(-10px,${dist}px) rotate(-12deg)`}],fall(0,0,40)));
     anims.push(chainB.animate([{transform:'none'},{offset:.12,transform:'translate(0,5px) rotate(2deg)'},{transform:`translate(10px,${dist}px) rotate(12deg)`}],fall(0,0,90)));
@@ -553,6 +548,9 @@ function rattle(){
 
 /* ---------- input wiring ---------- */
 const timers={};
+/* leaving a field by pressing Sign up counts as one try (the click), not two */
+let pressingGo=false;
+go.addEventListener('pointerdown',()=>{pressingGo=true;setTimeout(()=>{pressingGo=false;},1200);});
 function onType(w){
   foam(true);
   const inp=w==='em'?em:pw;
@@ -565,7 +563,7 @@ pw.addEventListener('input',()=>onType('pw'));
   const w=inp===em?'em':'pw';
   inp.addEventListener('focus',()=>{focus=w;caret(inp);});
   inp.addEventListener('blur',()=>{foam(false);setTimeout(()=>{if(document.activeElement!==em&&document.activeElement!==pw&&document.activeElement!==eye)focus=null;else if(document.activeElement===em)focus='em';},0);
-    clearTimeout(timers[w]);if(inp.value&&!done)judge(w,true,false,true);});
+    clearTimeout(timers[w]);if(inp.value&&!done)judge(w,true,false,!pressingGo);});
   ['keyup','click','select'].forEach(ev=>inp.addEventListener(ev,()=>caret(inp)));
 });
 eye.addEventListener('mousedown',e=>e.preventDefault());
@@ -580,7 +578,7 @@ addEventListener('pointermove',e=>{if(focus)return;const r=card.getBoundingClien
   look.x=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth/2)));look.y=Math.max(-1,Math.min(1,(e.clientY-(r.top-60))/(innerHeight/2)));});
 
 function doSubmit(){
-  if(done){reset();return;}
+  if(done||burning)return;
   if(!allOk()){
     const a=judge('em',true,true),b=judge('pw',true,true);
     rattle();if(!a||!b){counted.em=em.value;counted.pw=pw.value;sad();}
@@ -590,7 +588,7 @@ function doSubmit(){
   success();
 }
 card.addEventListener('submit',e=>{e.preventDefault();});
-go.addEventListener('click',e=>{e.preventDefault();doSubmit();});
+go.addEventListener('click',e=>{e.preventDefault();pressingGo=false;doSubmit();});
 [em,pw].forEach(f=>f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();doSubmit();}}));
 
 function success(){
@@ -608,14 +606,6 @@ function success(){
     card.animate([{opacity:1},{opacity:0}],
       {duration:1600,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{card.style.visibility='hidden';card.setAttribute('aria-hidden','true');};},1700);
   burst(8);if(ac()&&M){const t=A.currentTime+.2;[61,65,68,72,75,77,80,84].forEach((m,i)=>pn(m,t+i*.075,.2,2.4,M.in));}
-}
-function reset(){
-  done=false;card.classList.remove('done');em.readOnly=pw.readOnly=false;document.body.classList.remove('live');
-  ttl.textContent='Sign up';sub.textContent='Welcome to House Studio';go.textContent='Sign up';
-  em.value='';pw.value='';fEm.classList.remove('bad');fPw.classList.remove('bad');shown.em=shown.pw=null;
-  if(pwShown)eye.click();
-  anger=0;strikes=0;counted.em=counted.pw=null;document.body.classList.remove('fury');play('jazz');
-  relockChains();em.focus();
 }
 
 /* ---------- realistic fire (canvas particles) ---------- */
@@ -700,6 +690,11 @@ function frame(now){
 requestAnimationFrame(frame);
 humLoop();
 try{ensureCtx();}catch(e){}
+/* shrink the card to fit short screens (phones in landscape, small embeds) */
+function fitCard(){const h=card.offsetHeight;card.style.scale=h?String(Math.min(1,(innerHeight-24)/h)):'';}
+card.style.transformOrigin='50% 0';fitCard();addEventListener('resize',fitCard);
+/* pause sound while the tab is in the background */
+document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden){if(A.state==='running')A.suspend();}else if(A.state==='suspended'&&unlockEl)A.resume().then(musicUpdate,()=>{});});
 if(location.hash==='#debug')window.__dbg={MUS,get A(){return A;},get M(){return M;}};
 })();
 </script>
